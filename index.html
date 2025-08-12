@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>數學計算器 - 排列組合工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .calculators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+        }
+
+        .calculator-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .calculator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .card-description {
+            color: #666;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-wrap: break-word;
+        }
+
+        .formula {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #495057;
+            border-left: 4px solid #667eea;
+        }
+
+        .error {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+        }
+
+        .limit-hint {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            font-weight: normal;
+            font-style: italic;
+        }
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .calculators-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .calculator-card {
+                padding: 20px;
+            }
+        }
+
+        .info-section {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .formula-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .formula-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .formula-item h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .formula-item .formula-text {
+            font-family: 'Courier New', monospace;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 數學計算器</h1>
+            <p>排列、組合、階乘、重複排列、重複組合計算工具</p>
+        </div>
+
+        <div class="calculators-grid">
+            <!-- 階乘計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">階乘 (n!)</h2>
+                <p class="card-description">計算 n! = n × (n-1) × (n-2) × ... × 1</p>
+                <div class="formula">公式: n! = n × (n-1)!</div>
+                
+                <div class="input-group">
+                    <label for="factorial-n">請輸入 n: <span class="limit-hint">(上限: 170)</span></label>
+                    <input type="number" id="factorial-n" min="0" max="170" placeholder="例: 5">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateFactorial()">計算階乘</button>
+                <div id="factorial-result" class="result">請輸入數字進行計算</div>
+            </div>
+
+            <!-- 排列計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">排列 P(n,r)</h2>
+                <p class="card-description">從 n 個不同物件中取出 r 個進行排列，順序重要</p>
+                <div class="formula">公式: P(n,r) = n! / (n-r)!</div>
+                
+                <div class="input-group">
+                    <label for="perm-n">總數 n: <span class="limit-hint">(上限: 170)</span></label>
+                    <input type="number" id="perm-n" min="0" max="170" placeholder="例: 5">
+                </div>
+                
+                <div class="input-group">
+                    <label for="perm-r">取出數 r: <span class="limit-hint">(r ≤ n)</span></label>
+                    <input type="number" id="perm-r" min="0" placeholder="例: 3">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculatePermutation()">計算排列</button>
+                <div id="perm-result" class="result">請輸入數字進行計算</div>
+            </div>
+
+            <!-- 組合計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">組合 C(n,r)</h2>
+                <p class="card-description">從 n 個不同物件中取出 r 個進行組合，順序不重要</p>
+                <div class="formula">公式: C(n,r) = n! / (r! × (n-r)!)</div>
+                
+                <div class="input-group">
+                    <label for="comb-n">總數 n: <span class="limit-hint">(上限: 170)</span></label>
+                    <input type="number" id="comb-n" min="0" max="170" placeholder="例: 5">
+                </div>
+                
+                <div class="input-group">
+                    <label for="comb-r">取出數 r: <span class="limit-hint">(r ≤ n)</span></label>
+                    <input type="number" id="comb-r" min="0" placeholder="例: 3">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateCombination()">計算組合</button>
+                <div id="comb-result" class="result">請輸入數字進行計算</div>
+            </div>
+
+            <!-- 重複排列計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">重複排列</h2>
+                <p class="card-description">從 n 個物件中允許重複取出 r 個進行排列</p>
+                <div class="formula">公式: n^r</div>
+                
+                <div class="input-group">
+                    <label for="rep-perm-n">物件種類數 n: <span class="limit-hint">(建議 n ≤ 1000)</span></label>
+                    <input type="number" id="rep-perm-n" min="1" placeholder="例: 3">
+                </div>
+                
+                <div class="input-group">
+                    <label for="rep-perm-r">取出數 r: <span class="limit-hint">(避免 n^r 過大)</span></label>
+                    <input type="number" id="rep-perm-r" min="0" placeholder="例: 4">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateRepeatedPermutation()">計算重複排列</button>
+                <div id="rep-perm-result" class="result">請輸入數字進行計算</div>
+            </div>
+
+            <!-- 重複組合計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">重複組合</h2>
+                <p class="card-description">從 n 個物件中允許重複取出 r 個進行組合</p>
+                <div class="formula">公式: C(n+r-1, r) = (n+r-1)! / (r! × (n-1)!)</div>
+                
+                <div class="input-group">
+                    <label for="rep-comb-n">物件種類數 n: <span class="limit-hint">(建議 n+r-1 ≤ 170)</span></label>
+                    <input type="number" id="rep-comb-n" min="1" placeholder="例: 3">
+                </div>
+                
+                <div class="input-group">
+                    <label for="rep-comb-r">取出數 r: <span class="limit-hint">(建議 n+r-1 ≤ 170)</span></label>
+                    <input type="number" id="rep-comb-r" min="0" placeholder="例: 4">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateRepeatedCombination()">計算重複組合</button>
+                <div id="rep-comb-result" class="result">請輸入數字進行計算</div>
+            </div>
+
+            <!-- 多項式係數計算器 -->
+            <div class="calculator-card">
+                <h2 class="card-title">多項式係數</h2>
+                <p class="card-description">計算多項式展開的係數，輸入各項的指數 (用逗號分隔)</p>
+                <div class="formula">公式: n! / (k₁! × k₂! × ... × kₘ!)</div>
+                
+                <div class="input-group">
+                    <label for="multi-coeff">各項指數 (用逗號分隔): <span class="limit-hint">(總和建議 ≤ 170)</span></label>
+                    <input type="text" id="multi-coeff" placeholder="例: 2,3,4">
+                </div>
+                
+                <button class="calculate-btn" onclick="calculateMultinomial()">計算多項式係數</button>
+                <div id="multi-result" class="result">請輸入數字進行計算</div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>📋 公式說明與安全上限</h2>
+            <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 10px; padding: 15px; margin-bottom: 20px; color: #856404;">
+                <strong>⚠️ 數值限制說明：</strong><br>
+                • 階乘計算：n ≤ 170（JavaScript 精度限制）<br>
+                • 排列/組合：n ≤ 170（基於階乘計算）<br>
+                • 重複排列：避免 n^r 過大（如 10^300 會溢位）<br>
+                • 重複組合：建議 n+r-1 ≤ 170<br>
+                • 多項式係數：各項指數總和建議 ≤ 170<br>
+                <em>超出範圍時系統會顯示 "∞" 或錯誤訊息</em>
+            </div>
+            <div class="formula-list">
+                <div class="formula-item">
+                    <h3>階乘 (Factorial)</h3>
+                    <div class="formula-text">n! = n × (n-1) × ... × 2 × 1<br>0! = 1</div>
+                </div>
+                <div class="formula-item">
+                    <h3>排列 (Permutation)</h3>
+                    <div class="formula-text">P(n,r) = n! / (n-r)!<br>順序重要</div>
+                </div>
+                <div class="formula-item">
+                    <h3>組合 (Combination)</h3>
+                    <div class="formula-text">C(n,r) = n! / (r! × (n-r)!)<br>順序不重要</div>
+                </div>
+                <div class="formula-item">
+                    <h3>重複排列</h3>
+                    <div class="formula-text">n^r<br>允許重複，順序重要</div>
+                </div>
+                <div class="formula-item">
+                    <h3>重複組合</h3>
+                    <div class="formula-text">C(n+r-1, r)<br>允許重複，順序不重要</div>
+                </div>
+                <div class="formula-item">
+                    <h3>多項式係數</h3>
+                    <div class="formula-text">n! / (k₁! × k₂! × ... × kₘ!)<br>其中 n = k₁ + k₂ + ... + kₘ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 階乘函數
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            if (n > 170) return Infinity; // JavaScript 精度限制
+            
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        // 計算階乘
+        function calculateFactorial() {
+            const n = parseInt(document.getElementById('factorial-n').value);
+            const resultDiv = document.getElementById('factorial-result');
+            
+            if (isNaN(n) || n < 0) {
+                resultDiv.textContent = '請輸入非負整數';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const result = factorial(n);
+            if (result === Infinity) {
+                resultDiv.textContent = `${n}! = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `${n}! = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 計算排列
+        function calculatePermutation() {
+            const n = parseInt(document.getElementById('perm-n').value);
+            const r = parseInt(document.getElementById('perm-r').value);
+            const resultDiv = document.getElementById('perm-result');
+            
+            if (isNaN(n) || isNaN(r) || n < 0 || r < 0) {
+                resultDiv.textContent = '請輸入非負整數';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            if (r > n) {
+                resultDiv.textContent = 'r 不能大於 n';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const result = factorial(n) / factorial(n - r);
+            if (result === Infinity) {
+                resultDiv.textContent = `P(${n},${r}) = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `P(${n},${r}) = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 計算組合
+        function calculateCombination() {
+            const n = parseInt(document.getElementById('comb-n').value);
+            const r = parseInt(document.getElementById('comb-r').value);
+            const resultDiv = document.getElementById('comb-result');
+            
+            if (isNaN(n) || isNaN(r) || n < 0 || r < 0) {
+                resultDiv.textContent = '請輸入非負整數';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            if (r > n) {
+                resultDiv.textContent = 'r 不能大於 n';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const result = factorial(n) / (factorial(r) * factorial(n - r));
+            if (result === Infinity) {
+                resultDiv.textContent = `C(${n},${r}) = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `C(${n},${r}) = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 計算重複排列
+        function calculateRepeatedPermutation() {
+            const n = parseInt(document.getElementById('rep-perm-n').value);
+            const r = parseInt(document.getElementById('rep-perm-r').value);
+            const resultDiv = document.getElementById('rep-perm-result');
+            
+            if (isNaN(n) || isNaN(r) || n < 1 || r < 0) {
+                resultDiv.textContent = '請輸入正確的數值 (n≥1, r≥0)';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const result = Math.pow(n, r);
+            if (result === Infinity) {
+                resultDiv.textContent = `${n}^${r} = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `${n}^${r} = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 計算重複組合
+        function calculateRepeatedCombination() {
+            const n = parseInt(document.getElementById('rep-comb-n').value);
+            const r = parseInt(document.getElementById('rep-comb-r').value);
+            const resultDiv = document.getElementById('rep-comb-result');
+            
+            if (isNaN(n) || isNaN(r) || n < 1 || r < 0) {
+                resultDiv.textContent = '請輸入正確的數值 (n≥1, r≥0)';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const totalItems = n + r - 1;
+            const result = factorial(totalItems) / (factorial(r) * factorial(n - 1));
+            
+            if (result === Infinity) {
+                resultDiv.textContent = `C(${totalItems},${r}) = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `C(${totalItems},${r}) = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 計算多項式係數
+        function calculateMultinomial() {
+            const input = document.getElementById('multi-coeff').value;
+            const resultDiv = document.getElementById('multi-result');
+            
+            if (!input.trim()) {
+                resultDiv.textContent = '請輸入各項指數';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const coefficients = input.split(',').map(x => parseInt(x.trim()));
+            
+            if (coefficients.some(isNaN) || coefficients.some(x => x < 0)) {
+                resultDiv.textContent = '請輸入非負整數，用逗號分隔';
+                resultDiv.className = 'result error';
+                return;
+            }
+            
+            const n = coefficients.reduce((sum, x) => sum + x, 0);
+            let denominator = 1;
+            
+            for (let coeff of coefficients) {
+                denominator *= factorial(coeff);
+            }
+            
+            const result = factorial(n) / denominator;
+            
+            if (result === Infinity) {
+                resultDiv.textContent = `多項式係數 = ∞ (數值過大)`;
+            } else {
+                resultDiv.textContent = `${n}! / (${coefficients.join('! × ')}!) = ${result.toLocaleString()}`;
+            }
+            resultDiv.className = 'result';
+        }
+
+        // 為所有輸入框添加 Enter 鍵監聽
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const card = this.closest('.calculator-card');
+                        const button = card.querySelector('.calculate-btn');
+                        button.click();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
